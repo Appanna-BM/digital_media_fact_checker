@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}
+Propagation Tracker | Digital Media Fact-Checker
+{% endblock %}
+
+{% block content %}
+
+<header class="top-header">
+    <div>
+        <h1>Propagation Tracker</h1>
+        <p>Chronological source ordering and delay analysis computed with Pandas</p>
+    </div>
+</header>
+
+{% if propagations %}
+<div class="clusters-grid">
+    {% for prop in propagations %}
+    <div class="card cluster-card">
+        <div class="card-header">
+            <div>
+                <span class="cluster-badge">Cluster {{ prop.cluster_id }}</span>
+                <h2 class="cluster-claim">{{ prop.claim }}</h2>
+            </div>
+            <span class="patient-zero-badge">
+                Potential Patient-Zero Source: {{ prop.potential_patient_zero_source }}
+            </span>
+        </div>
+
+        <div class="cluster-meta-row">
+            <div class="meta-pill">
+                <span>Potential Patient-Zero Source</span>
+                <strong>{{ prop.potential_patient_zero_source }}</strong>
+            </div>
+            <div class="meta-pill">
+                <span>Secondary Sources</span>
+                <strong>{{ prop.secondary_sources_count }}</strong>
+            </div>
+            <div class="meta-pill">
+                <span>First Observed</span>
+                <strong>{{ prop.first_seen }}</strong>
+            </div>
+            <div class="meta-pill">
+                <span>Latest Observed</span>
+                <strong>{{ prop.last_seen }}</strong>
+            </div>
+        </div>
+
+        <div class="prop-chain">
+            {% for hop in prop.chain %}
+            <div class="prop-step {% if hop.is_potential_patient_zero %}prop-origin{% endif %}">
+                <div class="prop-marker">{{ hop.step }}</div>
+                <div class="prop-body">
+                    <div class="prop-top">
+                        <strong>{{ hop.source }}</strong>
+                        <span class="prop-time">{{ hop.display_time }}</span>
+                    </div>
+                    <p class="prop-title">
+                        {% if hop.url %}
+                        <a href="{{ hop.url }}" target="_blank" rel="noopener noreferrer" class="article-link">{{ hop.title }}</a>
+                        {% else %}
+                        {{ hop.title }}
+                        {% endif %}
+                    </p>
+                    <div class="prop-badges">
+                        {% if hop.is_potential_patient_zero %}
+                        <span class="origin-tag">Potential Patient-Zero Source</span>
+                        {% else %}
+                        <span class="delay-tag">{{ hop.delay_since_previous_label }} since previous</span>
+                        <span class="meta-tag">{{ hop.delay_from_origin_label }} after origin</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card claims-card">
+    <div class="empty-state">
+        <h3>No propagation chains available</h3>
+        {% if total_articles < 2 %}
+        <p>Crawl RSS feeds first so clusters and chronological propagation paths can be constructed.</p>
+        <a href="{{ url_for('crawler_page') }}">Go to Crawler →</a>
+        {% else %}
+        <p>No recurring claim clusters were detected across the {{ total_articles }} crawled articles yet.</p>
+        <a href="{{ url_for('clusters') }}">Inspect Claim Clusters →</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}
+Analytics | Digital Media Fact-Checker
+{% endblock %}
+
+{% block content %}
+
+<header class="top-header">
+    <div>
+        <h1>Analytics &amp; Evaluation Metrics</h1>
+        <p>Six dynamic project metrics calculated from stored JSONL, NumPy, and Pandas outputs</p>
+    </div>
+    <div class="header-actions">
+        <span class="data-count">{{ summary.total_articles }} articles • {{ summary.total_clusters }} clusters</span>
+    </div>
+</header>
+
+<section class="analytics-grid">
+    {% for metric in metrics %}
+    <div class="card metric-detail-card">
+        <div class="metric-detail-header">
+            <span class="cluster-badge">Metric {{ loop.index }}</span>
+            <h3>{{ metric.name }}</h3>
+        </div>
+
+        <div class="metric-detail-value">
+            {{ metric.display }}
+        </div>
+
+        <p class="metric-formula">{{ metric.formula }}</p>
+        <p class="metric-detail-note">{{ metric.detail }}</p>
+    </div>
+    {% endfor %}
+</section>
+
+{% if source_distribution %}
+<section class="card claims-card section-spacer">
+    <div class="card-header">
+        <div>
+            <h2>Source Coverage Breakdown</h2>
+            <p>Dynamic distribution across crawled sources</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Articles</th>
+                    <th>Share</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in source_distribution %}
+                <tr>
+                    <td>{{ row.source }}</td>
+                    <td>{{ row.count }}</td>
+                    <td><span class="cluster-tag">{{ row.percentage }}%</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

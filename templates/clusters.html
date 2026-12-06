@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}
+Claim Clusters | Digital Media Fact-Checker
+{% endblock %}
+
+{% block content %}
+
+<header class="top-header">
+    <div>
+        <h1>Claim Clusters</h1>
+        <p>Articles grouped by NumPy TF-IDF cosine similarity (threshold: {{ "%.2f"|format(threshold) }})</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('clusters') }}" class="threshold-form">
+        <label for="threshold">Threshold</label>
+        <input id="threshold" type="number" name="threshold" min="0.10" max="0.95" step="0.05" value="{{ '%.2f'|format(threshold) }}">
+        <button type="submit" class="crawl-button">Apply</button>
+    </form>
+</header>
+
+{% if clusters %}
+<div class="clusters-grid">
+    {% for cluster in clusters %}
+    <div class="card cluster-card">
+        <div class="card-header">
+            <div>
+                <span class="cluster-badge">Cluster {{ cluster.cluster_id }}</span>
+                <h2 class="cluster-claim">"{{ cluster.representative_claim }}"</h2>
+            </div>
+            <span class="data-count">Avg Similarity: {{ "%.2f"|format(cluster.average_similarity) }}</span>
+        </div>
+
+        <div class="cluster-meta-row">
+            <div class="meta-pill">
+                <span>Articles</span>
+                <strong>{{ cluster.article_count }}</strong>
+            </div>
+            <div class="meta-pill">
+                <span>Sources</span>
+                <strong>{{ cluster.source_count }}</strong>
+            </div>
+            <div class="meta-pill">
+                <span>First Seen</span>
+                <strong>{{ cluster.first_seen or "Unavailable" }}</strong>
+            </div>
+            <div class="meta-pill">
+                <span>Last Seen</span>
+                <strong>{{ cluster.last_seen or "Unavailable" }}</strong>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Article Title</th>
+                        <th>Source</th>
+                        <th>Published (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in cluster.articles %}
+                    <tr>
+                        <td>
+                            {% if article.url %}
+                            <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer" class="article-link">{{ article.title }}</a>
+                            {% else %}
+                            {{ article.title }}
+                            {% endif %}
+                        </td>
+                        <td>{{ article.source }}</td>
+                        <td>{{ article.normalized_time or article.published_time or "Unavailable" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card claims-card">
+    <div class="empty-state">
+        <h3>No claim clusters formed at threshold {{ "%.2f"|format(threshold) }}</h3>
+        {% if total_articles < 2 %}
+        <p>Crawl at least 2 articles so the NumPy cosine similarity engine can compare claims.</p>
+        <a href="{{ url_for('crawler_page') }}">Go to Crawler →</a>
+        {% else %}
+        <p>None of the {{ total_articles }} crawled articles crossed the {{ "%.2f"|format(threshold) }} similarity threshold yet. Crawl another feed covering the same story or adjust the threshold above.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if similarity_summary.top_pairs %}
+<div class="card claims-card section-spacer">
+    <div class="card-header">
+        <div>
+            <h2>Top Pairwise Cosine Similarities</h2>
+            <p>Actual off-diagonal scores computed from the NumPy similarity matrix</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Article A</th>
+                    <th>Article B</th>
+                    <th>Cosine Similarity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pair in similarity_summary.top_pairs %}
+                <tr>
+                    <td>{{ pair.article_a }} <small class="muted-inline">({{ pair.source_a }})</small></td>
+                    <td>{{ pair.article_b }} <small class="muted-inline">({{ pair.source_b }})</small></td>
+                    <td><span class="cluster-tag">{{ "%.4f"|format(pair.similarity) }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

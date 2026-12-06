@@ -1,155 +1,148 @@
 import re
-from datetime import datetime
 
 
 class ClaimRegexExtractor:
+    """Extracts quotations, statistical assertions, dates, relative times, and candidate claims using regex."""
 
-    # ---------------------------------------
-    # Extract direct quotations
-    # ---------------------------------------
+    CLAIM_VERB_PATTERN = re.compile(
+        r"\b(?:announced|announces|announce|claimed|claims|claim|reported|reports|report|"
+        r"said|says|confirmed|confirms|confirm|found|finds|revealed|reveals|"
+        r"increased|decreased|rose|fell|dropped|surged|warned|estimated|projected)\b",
+        re.IGNORECASE,
+    )
+
+    @staticmethod
+    def _safe_text(text):
+        if not text or not isinstance(text, str):
+            return ""
+        return text
 
     def extract_quotes(self, text):
+        text = self._safe_text(text)
+        if not text:
+            return []
 
         patterns = [
-            r'"([^"]{20,300})"',
-            r'“([^”]{20,300})”',
-            r"'([^']{20,300})'"
+            r'"([^"]{15,300})"',
+            r'“([^”]{15,300})”',
+            r"(?:^|\s)'([^']{15,300})'(?=\s|[.,;!?]|$)",
         ]
 
         quotes = []
-
         for pattern in patterns:
-
-            matches = re.findall(
-                pattern,
-                text
-            )
-
+            matches = re.findall(pattern, text)
             for match in matches:
-
-                quote = match.strip()
-
-                if quote not in quotes:
+                quote = re.sub(r"\s+", " ", match).strip()
+                if quote and quote not in quotes:
                     quotes.append(quote)
-
         return quotes
 
-
-    # ---------------------------------------
-    # Extract statistical assertions
-    # ---------------------------------------
-
     def extract_statistics(self, text):
+        text = self._safe_text(text)
+        if not text:
+            return []
 
         patterns = [
-
-            # Percentages
-            r'\b\d+(?:\.\d+)?\s*%\b',
-
-            # Numbers + million/billion/thousand
-            r'\b\d+(?:\.\d+)?\s*'
-            r'(?:million|billion|thousand)\b',
-
-            # Number + people/users/etc.
-            r'\b\d+(?:\.\d+)?\s*'
-            r'(?:people|users|students|cases|deaths|'
-            r'patients|workers|employees)\b',
-
-            # Currency
-            r'(?:₹|\$|€|£)\s?'
-            r'\d+(?:,\d{3})*(?:\.\d+)?'
+            # Currency with optional scale word (e.g. ₹50 million, $1.2 billion)
+            r"(?:₹|\$|€|£)\s?\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:million|billion|thousand|crore|lakh))?",
+            # Percentages (e.g. 20%, 37.5%)
+            r"\b\d+(?:,\d{3})*(?:\.\d+)?\s*%",
+            # Numbers + scale word (e.g. 10 million)
+            r"\b\d+(?:,\d{3})*(?:\.\d+)?\s+(?:million|billion|thousand|crore|lakh)\b",
+            # Number + count unit (e.g. 5000 people)
+            r"\b\d+(?:,\d{3})*(?:\.\d+)?\s+(?:people|users|students|cases|deaths|patients|workers|employees|voters|households|jobs)\b",
         ]
 
         results = []
-
         for pattern in patterns:
-
-            matches = re.findall(
-                pattern,
-                text,
-                re.IGNORECASE
-            )
-
+            matches = re.findall(pattern, text, re.IGNORECASE)
             for match in matches:
-
-                value = match.strip()
-
-                if value not in results:
+                value = re.sub(r"\s+", " ", match).strip()
+                if value and value not in results:
                     results.append(value)
-
         return results
 
-
-    # ---------------------------------------
-    # Extract dates
-    # ---------------------------------------
-
     def extract_dates(self, text):
+        text = self._safe_text(text)
+        if not text:
+            return []
 
         patterns = [
-
-            r'\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b',
-
-            r'\b\d{4}-\d{2}-\d{2}\b',
-
-            r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)'
-            r'[a-z]*\s+\d{1,2},?\s+\d{4}\b'
+            r"\b\d{4}-\d{2}-\d{2}\b",
+            r"\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b",
+            r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+            r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+            r"\s+\d{1,2},?\s+\d{4}\b",
+            r"\b\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+            r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+            r",?\s+\d{4}\b",
         ]
 
         dates = []
-
         for pattern in patterns:
-
-            matches = re.findall(
-                pattern,
-                text,
-                re.IGNORECASE
-            )
-
+            matches = re.findall(pattern, text, re.IGNORECASE)
             for match in matches:
-
-                if match not in dates:
-                    dates.append(match)
-
+                value = re.sub(r"\s+", " ", match).strip()
+                if value and value not in dates:
+                    dates.append(value)
         return dates
 
-
-    # ---------------------------------------
-    # Extract relative time expressions
-    # ---------------------------------------
-
     def extract_relative_times(self, text):
+        text = self._safe_text(text)
+        if not text:
+            return []
 
-        pattern = (
-            r'\b\d+\s+'
-            r'(?:minutes?|hours?|days?|weeks?)'
-            r'\s+ago\b'
-        )
+        pattern = r"\b\d+\s+(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago\b"
+        matches = re.findall(pattern, text, re.IGNORECASE)
 
-        return re.findall(
-            pattern,
-            text,
-            re.IGNORECASE
-        )
+        results = []
+        for match in matches:
+            value = re.sub(r"\s+", " ", match).strip()
+            if value and value not in results:
+                results.append(value)
+        return results
 
+    def extract_candidate_claims(self, text, title=""):
+        """
+        Extract sentence-level candidate claims containing statistics, quotes, or reporting verbs.
+        Falls back to the title if no body sentence matches.
+        """
+        text = self._safe_text(text)
+        title = self._safe_text(title).strip()
 
-    # ---------------------------------------
-    # Main extraction function
-    # ---------------------------------------
+        candidates = []
+        if text:
+            sentences = re.split(r"(?<=[.!?])\s+", text)
+            for sentence in sentences:
+                clean = re.sub(r"\s+", " ", sentence).strip()
+                if len(clean) < 25 or len(clean) > 350:
+                    continue
+                has_stat = bool(self.extract_statistics(clean))
+                has_quote = bool(self.extract_quotes(clean))
+                has_verb = bool(self.CLAIM_VERB_PATTERN.search(clean))
+                if has_stat or has_quote or has_verb:
+                    if clean not in candidates:
+                        candidates.append(clean)
+                if len(candidates) >= 8:
+                    break
 
-    def extract(self, text):
+        if title and title not in candidates:
+            candidates.insert(0, title)
 
+        return candidates
+
+    def extract(self, text, title=""):
+        text = self._safe_text(text)
         quotes = self.extract_quotes(text)
-
         statistics = self.extract_statistics(text)
-
         dates = self.extract_dates(text)
-
         relative_times = self.extract_relative_times(text)
+        candidate_claims = self.extract_candidate_claims(text, title=title)
 
         return {
             "quotes": quotes,
             "statistics": statistics,
             "dates": dates,
-            "relative_times": relative_times
+            "relative_times": relative_times,
+            "candidate_claims": candidate_claims,
         }
