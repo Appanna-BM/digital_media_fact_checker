@@ -4,484 +4,231 @@
 Dashboard | Digital Media Fact-Checker
 {% endblock %}
 
-
 {% block content %}
 
-<!-- Header -->
-
 <header class="top-header">
-
     <div>
         <h1>Dashboard</h1>
-
-        <p>
-            Overview of your fact-checking analysis
-        </p>
+        <p>Live overview calculated from crawled RSS articles and claim graphs</p>
     </div>
 
-
     <div class="header-actions">
-
         <div class="online-badge">
             <span class="status-dot"></span>
             System Online
         </div>
-
-        <div class="profile">
-            👤
-        </div>
-
+        <div class="profile">✓</div>
     </div>
-
 </header>
 
-
-<!-- Metric Cards -->
-
+<!-- Dynamic Metric Cards (no fake percentages) -->
 <section class="metrics-grid">
 
-
     <div class="metric-card">
-
-        <div class="metric-icon blue">
-            📰
-        </div>
-
+        <div class="metric-icon blue">📰</div>
         <div class="metric-info">
-
             <span>Articles Crawled</span>
-
-            <strong>{{ total_articles }}</strong>
-
-            <small class="positive">
-                ↑ 12%
-            </small>
-
+            <strong>{{ summary.total_articles }}</strong>
         </div>
-
     </div>
 
-
-
     <div class="metric-card">
-
-        <div class="metric-icon purple">
-            ❝
-        </div>
-
+        <div class="metric-icon purple">❝</div>
         <div class="metric-info">
-
             <span>Claims Detected</span>
-
-            <strong>{{ total_claims }}</strong>
-
-            <small class="positive">
-                ↑ 8%
-            </small>
-
+            <strong>{{ summary.total_claims }}</strong>
+            <small class="muted-meta">{{ summary.total_stat_claims }} stats • {{ summary.total_quotes }} quotes</small>
         </div>
-
     </div>
 
-
-
     <div class="metric-card">
-
-        <div class="metric-icon green">
-            ●
-        </div>
-
+        <div class="metric-icon green">●</div>
         <div class="metric-info">
-
             <span>Claim Clusters</span>
-
-            <strong>{{total_cluster}}</strong>
-
-            <small class="positive">
-                ↑ 5%
-            </small>
-
+            <strong>{{ summary.total_clusters }}</strong>
         </div>
-
     </div>
 
-
-
     <div class="metric-card">
-
-        <div class="metric-icon orange">
-            ◎
-        </div>
-
+        <div class="metric-icon orange">◎</div>
         <div class="metric-info">
-
             <span>Sources Tracked</span>
-
-            <strong>{{ total_sources }}</strong>
-
-            <small class="positive">
-                ↑ 3%
-            </small>
-
+            <strong>{{ summary.total_sources }}</strong>
         </div>
-
     </div>
 
-
-
     <div class="metric-card">
-
-        <div class="metric-icon red">
-            !
-        </div>
-
+        <div class="metric-icon red">!</div>
         <div class="metric-info">
-
             <span>Potential Patient-Zero</span>
-
-            <strong>3</strong>
-
-            <small class="negative">
-                ↑ 1%
-            </small>
-
+            <strong>{{ summary.total_patient_zero }}</strong>
         </div>
-
     </div>
 
 </section>
-
-
 
 <!-- Main Analytics Row -->
-
 <section class="dashboard-grid">
 
-
-    <!-- Propagation Timeline -->
-
+    <!-- Dynamic Claim Propagation Timeline -->
     <div class="card timeline-card">
-
         <div class="card-header">
-
             <div>
                 <h2>Claim Propagation Timeline</h2>
-
+                {% if primary_propagation %}
                 <p>
-                    How a claim spread between sources
+                    Cluster {{ primary_propagation.cluster_id }}: {{ primary_propagation.claim[:90] }}{% if primary_propagation.claim|length > 90 %}...{% endif %}
                 </p>
+                {% else %}
+                <p>Chronological spread across sources for recurring claims</p>
+                {% endif %}
             </div>
 
-
-            <select id="timeFilter">
-
-                <option>Last 24 Hours</option>
-                <option>Last 7 Days</option>
-                <option>Last 30 Days</option>
-
-            </select>
-
+            <a href="{{ url_for('propagation') }}" class="view-all">View All →</a>
         </div>
 
-
+        {% if primary_propagation and primary_propagation.chain %}
         <div class="timeline">
-
             <div class="timeline-line"></div>
-
-
+            {% for hop in primary_propagation.chain[:4] %}
             <div class="timeline-point">
-
                 <div class="timeline-label">
-                    <strong>10:30 AM</strong>
-                    <span>Original Source</span>
+                    <strong>{{ hop.display_time }}</strong>
+                    <span>{{ hop.delay_since_previous_label }}</span>
                 </div>
-
-                <div class="point"></div>
-
-                <strong>News Site A</strong>
-
+                <div class="point {% if hop.is_potential_patient_zero %}origin-point{% endif %}"></div>
+                <strong>{{ hop.source }}</strong>
             </div>
-
-
-            <div class="timeline-point">
-
-                <div class="timeline-label">
-                    <strong>11:15 AM</strong>
-                    <span>+45 min</span>
-                </div>
-
-                <div class="point"></div>
-
-                <strong>News Site B</strong>
-
-            </div>
-
-
-            <div class="timeline-point">
-
-                <div class="timeline-label">
-                    <strong>12:05 PM</strong>
-                    <span>+1h 35m</span>
-                </div>
-
-                <div class="point"></div>
-
-                <strong>Blog C</strong>
-
-            </div>
-
-
-            <div class="timeline-point">
-
-                <div class="timeline-label">
-                    <strong>01:20 PM</strong>
-                    <span>+2h 50m</span>
-                </div>
-
-                <div class="point"></div>
-
-                <strong>News Site D</strong>
-
-            </div>
-
+            {% endfor %}
         </div>
-
+        {% else %}
+        <div class="empty-inline">
+            <p>No propagation timeline available yet. Crawl multiple articles sharing a claim to trace propagation.</p>
+        </div>
+        {% endif %}
     </div>
 
-
-
-    <!-- Source Distribution -->
-
+    <!-- Dynamic Source Distribution -->
     <div class="card source-card">
-
         <div class="card-header">
-
             <div>
                 <h2>Source Distribution</h2>
-
-                <p>
-                    Sources currently tracked
-                </p>
+                <p>Calculated from stored articles</p>
             </div>
-
         </div>
 
-
+        {% if source_distribution %}
         <div class="source-content">
-
-            <div class="donut">
-
-                <div class="donut-center">
-                    <strong>24</strong>
-                    <span>Sources</span>
-                </div>
-
+            <div class="chart-wrap">
+                <canvas id="sourceDistributionChart" width="160" height="160"></canvas>
             </div>
-
 
             <div class="source-legend">
-
+                {% for item in source_distribution[:5] %}
                 <div>
-                    <span class="legend-dot blue-dot"></span>
-                    News Sites
-                    <strong>45%</strong>
+                    <span class="legend-dot legend-color-{{ loop.index0 % 5 }}"></span>
+                    <span class="legend-name" title="{{ item.source }}">{{ item.source }}</span>
+                    <strong>{{ item.percentage }}%</strong>
                 </div>
-
-                <div>
-                    <span class="legend-dot purple-dot"></span>
-                    Blogs
-                    <strong>30%</strong>
-                </div>
-
-                <div>
-                    <span class="legend-dot green-dot"></span>
-                    Media Portals
-                    <strong>15%</strong>
-                </div>
-
-                <div>
-                    <span class="legend-dot orange-dot"></span>
-                    Others
-                    <strong>10%</strong>
-                </div>
-
+                {% endfor %}
             </div>
-
         </div>
-
+        {% else %}
+        <div class="empty-inline">
+            <p>No data available — crawl an RSS feed to view source distribution.</p>
+        </div>
+        {% endif %}
     </div>
 
 </section>
-
-
 
 <!-- Bottom Row -->
-
 <section class="bottom-grid">
 
-
-    <!-- Recent Claims -->
-
+    <!-- Recent Articles -->
     <div class="card claims-card">
-
-    <div class="card-header">
-
-        <div>
-
-            <h2>Recently Crawled Articles</h2>
-
-            <p>
-                Latest articles collected by the crawler
-            </p>
-
-        </div>
-
-        <a href="/crawler" class="view-all">
-            Crawl More →
-        </a>
-
-    </div>
-
-
-    <div class="table-container">
-
-        <table>
-
-            <thead>
-
-                <tr>
-
-                    <th>Article</th>
-                    <th>Source</th>
-                    <th>Published</th>
-
-                </tr>
-
-            </thead>
-
-
-            <tbody>
-
-                {% for article in articles %}
-
-                <tr>
-
-                    <td>
-                        {{ article.title }}
-                    </td>
-
-                    <td>
-                        {{ article.source }}
-                    </td>
-
-                    <td>
-                        {{ article.published_time }}
-                    </td>
-
-                </tr>
-
-                {% else %}
-
-                <tr>
-
-                    <td colspan="3">
-
-                        No articles have been crawled yet.
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
-
-    <!-- System Status -->
-
-    <div class="card system-card">
-
         <div class="card-header">
-
             <div>
-
-                <h2>System Status</h2>
-
-                <p>
-                    Current processing status
-                </p>
-
+                <h2>Recently Crawled Articles</h2>
+                <p>Latest articles persisted in articles.jsonl</p>
             </div>
-
+            <a href="{{ url_for('crawler_page') }}" class="view-all">Crawl More →</a>
         </div>
 
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Article</th>
+                        <th>Source</th>
+                        <th>Published</th>
+                        <th>Claims</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in articles %}
+                    <tr>
+                        <td>
+                            {% if article.url %}
+                            <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer" class="article-link">{{ article.title }}</a>
+                            {% else %}
+                            {{ article.title }}
+                            {% endif %}
+                        </td>
+                        <td>{{ article.source }}</td>
+                        <td>{{ article.published_time or "N/A" }}</td>
+                        <td>
+                            <span class="cluster-tag">{{ article.claims|length }} stats • {{ article.quotes|length }} quotes</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No articles have been crawled yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Dynamic System Status -->
+    <div class="card system-card">
+        <div class="card-header">
+            <div>
+                <h2>System Status</h2>
+                <p>Live pipeline component state</p>
+            </div>
+        </div>
 
         <div class="system-status-list">
-
-
             <div class="service">
-
                 <span class="service-dot"></span>
-
-                <span>
-                    Crawler Engine
-                </span>
-
-                <strong class="running">
-                    Running
-                </strong>
-
+                <span>RSS Crawler Engine</span>
+                <strong class="running">Ready</strong>
             </div>
 
-
             <div class="service">
-
                 <span class="service-dot"></span>
-
-                <span>
-                    Analysis Engine
-                </span>
-
-                <strong>
-                    Idle
-                </strong>
-
+                <span>NumPy Similarity Engine</span>
+                <strong class="running">{% if summary.total_articles > 0 %}Active{% else %}Idle{% endif %}</strong>
             </div>
 
-
             <div class="service">
-
                 <span class="service-dot"></span>
-
-                <span>
-                    Data Storage
-                </span>
-
-                <strong class="running">
-                    Online
-                </strong>
-
+                <span>JSONL Data Store</span>
+                <strong class="running">{{ summary.total_articles }} records</strong>
             </div>
-
-
         </div>
-
 
         <div class="last-updated">
-
-            ✓ Last Updated:
-            <strong>Dec 5, 2026 • 09:42 PM</strong>
-
+            ✓ Last Crawled: <strong>{{ summary.last_updated }}</strong>
         </div>
-
     </div>
 
 </section>
+
+<script id="sourceDistributionData" type="application/json">
+{{ source_distribution | tojson }}
+</script>
 
 {% endblock %}

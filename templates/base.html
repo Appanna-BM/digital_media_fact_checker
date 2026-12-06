@@ -2,26 +2,18 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Digital Media Fact-Checker{% endblock %}</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
 
 <div class="app-container">
 
     <!-- Sidebar -->
     <aside class="sidebar">
-
         <div class="brand">
             <div class="brand-icon">✓</div>
-
             <div>
                 <h2>Digital Media</h2>
                 <h2>Fact-Checker</h2>
@@ -29,70 +21,59 @@
             </div>
         </div>
 
-
         <nav class="navigation">
-
-            <a href="/" class="nav-item active">
+            <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.path == '/' %}active{% endif %}">
                 <span class="nav-icon">⌂</span>
                 <span>Dashboard</span>
             </a>
 
-            <a href="/crawler" class="nav-item">
+            <a href="{{ url_for('crawler_page') }}" class="nav-item {% if request.path.startswith('/crawler') %}active{% endif %}">
                 <span class="nav-icon">⌕</span>
                 <span>Crawler</span>
             </a>
 
-            <a href="/claims" class="nav-item">
+            <a href="{{ url_for('claims') }}" class="nav-item {% if request.path.startswith('/claims') %}active{% endif %}">
                 <span class="nav-icon">▤</span>
                 <span>Claims</span>
             </a>
 
-            <a href="/clusters" class="nav-item">
+            <a href="{{ url_for('clusters') }}" class="nav-item {% if request.path.startswith('/clusters') %}active{% endif %}">
                 <span class="nav-icon">●</span>
                 <span>Claim Clusters</span>
             </a>
 
-            <a href="/propagation" class="nav-item">
+            <a href="{{ url_for('propagation') }}" class="nav-item {% if request.path.startswith('/propagation') %}active{% endif %}">
                 <span class="nav-icon">↗</span>
                 <span>Propagation Tracker</span>
             </a>
 
-            <a href="/analytics" class="nav-item">
+            <a href="{{ url_for('analytics') }}" class="nav-item {% if request.path.startswith('/analytics') %}active{% endif %}">
                 <span class="nav-icon">▥</span>
                 <span>Analytics</span>
             </a>
-
         </nav>
 
-
         <div class="sidebar-bottom">
-
             <div class="system-mini">
                 <span class="status-dot"></span>
-
                 <div>
                     <strong>System Online</strong>
-                    <small>All services running</small>
+                    <small>JSONL + NumPy + Pandas</small>
                 </div>
             </div>
-
         </div>
-
     </aside>
-
 
     <!-- Main Content -->
     <main class="main-content">
-
-        {% block content %}
-        {% endblock %}
-
+        {% block content %}{% endblock %}
     </main>
 
 </div>
 
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% block scripts %}{% endblock %}
 
 </body>
 </html>

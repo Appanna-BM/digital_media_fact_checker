@@ -4,158 +4,100 @@
 Crawler | Digital Media Fact-Checker
 {% endblock %}
 
-
 {% block content %}
 
 <header class="top-header">
-
     <div>
-
         <h1>News Crawler</h1>
-
-        <p>
-            Collect articles from RSS news sources
-        </p>
-
+        <p>Collect articles from RSS feeds, extract claims with regex, and store in JSONL</p>
     </div>
-
+    <div class="header-actions">
+        <span class="data-count">{{ stored_count }} article(s) stored</span>
+    </div>
 </header>
-
 
 <div class="crawler-container">
 
-
     <div class="card crawler-card">
-
         <div class="crawler-title">
-
-            <div class="crawler-icon">
-                ⟳
-            </div>
-
+            <div class="crawler-icon">⟳</div>
             <div>
-
                 <h2>Start a Crawl</h2>
-
-                <p>
-                    Enter an RSS feed to collect
-                    real-time article data.
-                </p>
-
+                <p>Enter an RSS feed URL (e.g., <code>https://www.theguardian.com/world/rss</code>) to collect article data.</p>
             </div>
-
         </div>
 
-
-        <form
-            method="POST"
-            action="/crawler"
-        >
+        <form method="POST" action="{{ url_for('crawler_page') }}">
+            <input type="hidden" name="action" value="crawl">
 
             <div class="form-group">
-
-                <label>
-                    RSS Feed URL
-                </label>
-
+                <label for="feed_url">RSS Feed URL</label>
                 <input
+                    id="feed_url"
                     type="url"
                     name="feed_url"
-                    placeholder="https://example.com/rss"
+                    placeholder="https://www.theguardian.com/world/rss"
                     required
                 >
-
             </div>
 
-
             <div class="form-group">
-
-                <label>
-                    Maximum Articles
-                </label>
-
+                <label for="limit">Maximum Articles</label>
                 <input
+                    id="limit"
                     type="number"
                     name="limit"
                     value="10"
                     min="1"
                     max="50"
                 >
-
             </div>
 
-
-            <button
-                type="submit"
-                class="crawl-button"
-            >
-
-                Start Crawling →
-
-            </button>
-
+            <div class="crawler-actions">
+                <button type="submit" class="crawl-button">Start Crawling →</button>
+            </div>
         </form>
 
+        {% if stored_count > 0 %}
+        <form method="POST" action="{{ url_for('crawler_page') }}" class="clear-form">
+            <input type="hidden" name="action" value="clear">
+            <button type="submit" class="secondary-button">Clear Stored Data</button>
+        </form>
+        {% endif %}
     </div>
 
-
     <div class="card crawler-info">
-
         <h2>Processing Pipeline</h2>
-
         <div class="pipeline">
-
             <div>
                 <span>01</span>
                 <strong>RSS Feed</strong>
             </div>
-
             <div class="arrow">→</div>
-
             <div>
                 <span>02</span>
-                <strong>Article</strong>
+                <strong>BeautifulSoup</strong>
             </div>
-
             <div class="arrow">→</div>
-
             <div>
                 <span>03</span>
-                <strong>Regex</strong>
+                <strong>Regex Claims</strong>
             </div>
-
             <div class="arrow">→</div>
-
             <div>
                 <span>04</span>
-                <strong>JSONL</strong>
+                <strong>JSONL Store</strong>
             </div>
-
         </div>
-
     </div>
 
-
-    {% with messages = get_flashed_messages(
-        with_categories=true
-    ) %}
-
+    {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-
             {% for category, message in messages %}
-
-                <div class="flash {{ category }}">
-
-                    {{ message }}
-
-                </div>
-
+                <div class="flash {{ category }}">{{ message }}</div>
             {% endfor %}
-
         {% endif %}
-
     {% endwith %}
-
 
 </div>
 
