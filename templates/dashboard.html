@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | Digital Media Fact-Checker
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Header -->
+
+<header class="top-header">
+
+    <div>
+        <h1>Dashboard</h1>
+
+        <p>
+            Overview of your fact-checking analysis
+        </p>
+    </div>
+
+
+    <div class="header-actions">
+
+        <div class="online-badge">
+            <span class="status-dot"></span>
+            System Online
+        </div>
+
+        <div class="profile">
+            👤
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- Metric Cards -->
+
+<section class="metrics-grid">
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon blue">
+            📰
+        </div>
+
+        <div class="metric-info">
+
+            <span>Articles Crawled</span>
+
+            <strong>{{ total_articles }}</strong>
+
+            <small class="positive">
+                ↑ 12%
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon purple">
+            ❝
+        </div>
+
+        <div class="metric-info">
+
+            <span>Claims Detected</span>
+
+            <strong>{{ total_claims }}</strong>
+
+            <small class="positive">
+                ↑ 8%
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon green">
+            ●
+        </div>
+
+        <div class="metric-info">
+
+            <span>Claim Clusters</span>
+
+            <strong>{{total_cluster}}</strong>
+
+            <small class="positive">
+                ↑ 5%
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon orange">
+            ◎
+        </div>
+
+        <div class="metric-info">
+
+            <span>Sources Tracked</span>
+
+            <strong>{{ total_sources }}</strong>
+
+            <small class="positive">
+                ↑ 3%
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon red">
+            !
+        </div>
+
+        <div class="metric-info">
+
+            <span>Potential Patient-Zero</span>
+
+            <strong>3</strong>
+
+            <small class="negative">
+                ↑ 1%
+            </small>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- Main Analytics Row -->
+
+<section class="dashboard-grid">
+
+
+    <!-- Propagation Timeline -->
+
+    <div class="card timeline-card">
+
+        <div class="card-header">
+
+            <div>
+                <h2>Claim Propagation Timeline</h2>
+
+                <p>
+                    How a claim spread between sources
+                </p>
+            </div>
+
+
+            <select id="timeFilter">
+
+                <option>Last 24 Hours</option>
+                <option>Last 7 Days</option>
+                <option>Last 30 Days</option>
+
+            </select>
+
+        </div>
+
+
+        <div class="timeline">
+
+            <div class="timeline-line"></div>
+
+
+            <div class="timeline-point">
+
+                <div class="timeline-label">
+                    <strong>10:30 AM</strong>
+                    <span>Original Source</span>
+                </div>
+
+                <div class="point"></div>
+
+                <strong>News Site A</strong>
+
+            </div>
+
+
+            <div class="timeline-point">
+
+                <div class="timeline-label">
+                    <strong>11:15 AM</strong>
+                    <span>+45 min</span>
+                </div>
+
+                <div class="point"></div>
+
+                <strong>News Site B</strong>
+
+            </div>
+
+
+            <div class="timeline-point">
+
+                <div class="timeline-label">
+                    <strong>12:05 PM</strong>
+                    <span>+1h 35m</span>
+                </div>
+
+                <div class="point"></div>
+
+                <strong>Blog C</strong>
+
+            </div>
+
+
+            <div class="timeline-point">
+
+                <div class="timeline-label">
+                    <strong>01:20 PM</strong>
+                    <span>+2h 50m</span>
+                </div>
+
+                <div class="point"></div>
+
+                <strong>News Site D</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Source Distribution -->
+
+    <div class="card source-card">
+
+        <div class="card-header">
+
+            <div>
+                <h2>Source Distribution</h2>
+
+                <p>
+                    Sources currently tracked
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="source-content">
+
+            <div class="donut">
+
+                <div class="donut-center">
+                    <strong>24</strong>
+                    <span>Sources</span>
+                </div>
+
+            </div>
+
+
+            <div class="source-legend">
+
+                <div>
+                    <span class="legend-dot blue-dot"></span>
+                    News Sites
+                    <strong>45%</strong>
+                </div>
+
+                <div>
+                    <span class="legend-dot purple-dot"></span>
+                    Blogs
+                    <strong>30%</strong>
+                </div>
+
+                <div>
+                    <span class="legend-dot green-dot"></span>
+                    Media Portals
+                    <strong>15%</strong>
+                </div>
+
+                <div>
+                    <span class="legend-dot orange-dot"></span>
+                    Others
+                    <strong>10%</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- Bottom Row -->
+
+<section class="bottom-grid">
+
+
+    <!-- Recent Claims -->
+
+    <div class="card claims-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <h2>Recently Crawled Articles</h2>
+
+            <p>
+                Latest articles collected by the crawler
+            </p>
+
+        </div>
+
+        <a href="/crawler" class="view-all">
+            Crawl More →
+        </a>
+
+    </div>
+
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Article</th>
+                    <th>Source</th>
+                    <th>Published</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for article in articles %}
+
+                <tr>
+
+                    <td>
+                        {{ article.title }}
+                    </td>
+
+                    <td>
+                        {{ article.source }}
+                    </td>
+
+                    <td>
+                        {{ article.published_time }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="3">
+
+                        No articles have been crawled yet.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+    <!-- System Status -->
+
+    <div class="card system-card">
+
+        <div class="card-header">
+
+            <div>
+
+                <h2>System Status</h2>
+
+                <p>
+                    Current processing status
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="system-status-list">
+
+
+            <div class="service">
+
+                <span class="service-dot"></span>
+
+                <span>
+                    Crawler Engine
+                </span>
+
+                <strong class="running">
+                    Running
+                </strong>
+
+            </div>
+
+
+            <div class="service">
+
+                <span class="service-dot"></span>
+
+                <span>
+                    Analysis Engine
+                </span>
+
+                <strong>
+                    Idle
+                </strong>
+
+            </div>
+
+
+            <div class="service">
+
+                <span class="service-dot"></span>
+
+                <span>
+                    Data Storage
+                </span>
+
+                <strong class="running">
+                    Online
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="last-updated">
+
+            ✓ Last Updated:
+            <strong>Dec 5, 2026 • 09:42 PM</strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
