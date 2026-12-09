@@ -1,3 +1,5 @@
+import json
+import os
 from collections import Counter
 from datetime import datetime, timezone
 
@@ -23,15 +25,44 @@ tracer = SourceTracer()
 metrics_analyzer = MetricsAnalyzer()
 
 
+def get_active_threshold(override=None):
+    """Return active similarity threshold from query override, saved settings.json, or config default."""
+    if override is not None:
+        try:
+            val = max(0.05, min(0.99, float(override)))
+            save_active_threshold(val)
+            return val
+        except (TypeError, ValueError):
+            pass
+
+    if os.path.exists(config.SETTINGS_FILE):
+        try:
+            with open(config.SETTINGS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            val = float(data.get("similarity_threshold", config.SIMILARITY_THRESHOLD))
+            return max(0.05, min(0.99, val))
+        except Exception:
+            pass
+
+    return config.SIMILARITY_THRESHOLD
+
+
+def save_active_threshold(value):
+    os.makedirs(os.path.dirname(config.SETTINGS_FILE), exist_ok=True)
+    with open(config.SETTINGS_FILE, "w", encoding="utf-8") as f:
+        json.dump({"similarity_threshold": round(float(value), 2)}, f)
+
+
 def run_analysis_pipeline(threshold=None, benchmark_serialization=False):
     """
     Load stored articles, normalize timestamps, cluster similar claims with NumPy,
     trace propagation with Pandas, persist graph outputs, and compute dynamic stats.
     """
+    active_threshold = get_active_threshold(override=threshold)
     raw_articles = store.load_articles()
     articles, norm_stats = tracer.normalize_articles(raw_articles)
 
-    clusterer = ClaimClusterer(threshold=threshold)
+    clusterer = ClaimClusterer(threshold=active_threshold)
     clusters, similarity_summary = clusterer.cluster_articles(articles)
     cluster_dicts = [c.to_dict() for c in clusters]
 
@@ -199,11 +230,7 @@ def claims():
 @app.route("/clusters")
 def clusters():
     threshold_raw = request.args.get("threshold")
-    try:
-        threshold = float(threshold_raw) if threshold_raw is not None else config.SIMILARITY_THRESHOLD
-        threshold = max(0.05, min(0.99, threshold))
-    except (TypeError, ValueError):
-        threshold = config.SIMILARITY_THRESHOLD
+    threshold = get_active_threshold(override=threshold_raw)
 
     data = run_analysis_pipeline(threshold=threshold)
     return render_template(
@@ -264,10 +291,7 @@ def api_dashboard():
 @app.route("/api/clusters")
 def api_clusters():
     threshold_raw = request.args.get("threshold")
-    try:
-        threshold = float(threshold_raw) if threshold_raw is not None else config.SIMILARITY_THRESHOLD
-    except (TypeError, ValueError):
-        threshold = config.SIMILARITY_THRESHOLD
+    threshold = get_active_threshold(override=threshold_raw)
 
     data = run_analysis_pipeline(threshold=threshold)
     return jsonify(

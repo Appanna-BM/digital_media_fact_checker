@@ -6,6 +6,7 @@ STOPWORDS = {
     "has", "have", "he", "in", "is", "it", "its", "of", "on", "or", "that",
     "the", "their", "they", "this", "to", "was", "were", "will", "with", "would",
     "also", "about", "after", "over", "into", "more", "than", "who", "which",
+    "said", "says", "say", "told", "new", "world", "news",
 }
 
 
@@ -22,17 +23,28 @@ def normalize_claim_text(text):
 
 
 def tokenize(text):
-    """Tokenize normalized claim text and filter stopwords."""
+    """
+    Tokenize normalized claim text into meaningful words plus character 4-grams.
+    Subword 4-grams help NumPy TF-IDF match morphology and spelling variants
+    across outlets (e.g., warship/warships, dropped/dropping, Firehiwot/Frehiwot).
+    """
     normalized = normalize_claim_text(text)
     if not normalized:
         return []
-    tokens = []
+
+    words = []
     for tok in normalized.split():
         if tok in STOPWORDS:
             continue
         if len(tok) == 1 and not tok.isdigit():
             continue
-        tokens.append(tok)
+        words.append(tok)
+
+    tokens = list(words)
+    for word in words:
+        if len(word) >= 4 and not word.isdigit():
+            for idx in range(len(word) - 3):
+                tokens.append(f"#{word[idx:idx + 4]}")
     return tokens
 
 

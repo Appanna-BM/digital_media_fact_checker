@@ -13,24 +13,29 @@ class ClaimClusterer:
 
     @staticmethod
     def build_claim_text(article):
-        """Combine extracted claims, quotes, and title into a normalized comparison string."""
+        """
+        Combine title (weighted) and lead content/claims into a focused comparison string
+        so unrelated sidebar/footer sentences from long articles do not dilute core claim similarity.
+        """
         parts = []
         title = (article.get("title") or "").strip()
         if title:
+            # Repeat title so headline claim terms carry strong weight across outlets
+            parts.append(title)
             parts.append(title)
 
-        candidate_claims = article.get("candidate_claims") or []
-        for c in candidate_claims[:3]:
-            if c and c not in parts:
-                parts.append(c)
+        content = (article.get("content") or "").strip()
+        if content:
+            parts.append(content[:260])
+        else:
+            candidate_claims = article.get("candidate_claims") or []
+            for c in candidate_claims[:2]:
+                if c and c not in parts:
+                    parts.append(c)
 
         stats = article.get("claims") or []
         if stats:
-            parts.append(" ".join(stats))
-
-        quotes = article.get("quotes") or []
-        if quotes:
-            parts.append(quotes[0])
+            parts.append(" ".join(stats[:3]))
 
         return " ".join(parts).strip()
 
