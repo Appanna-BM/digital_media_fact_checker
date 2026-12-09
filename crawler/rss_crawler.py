@@ -53,10 +53,14 @@ class RSSAndArchiveScraper:
             response.raise_for_status()
 
             soup = BeautifulSoup(response.text, "html.parser")
-            for tag in soup(["script", "style", "noscript"]):
+            for tag in soup(["script", "style", "noscript", "aside", "nav", "footer"]):
                 tag.decompose()
 
-            paragraphs = soup.find_all("p")
+            # Prefer main/article body to avoid related-story promo cards
+            container = soup.find("article") or soup.find("main") or soup
+            paragraphs = container.find_all("p")
+            if not paragraphs:
+                paragraphs = soup.find_all("p")
             text = " ".join(
                 p.get_text(" ", strip=True)
                 for p in paragraphs

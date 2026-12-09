@@ -8,8 +8,11 @@ CLUSTERS_FILE = os.path.join(DATA_DIR, "clusters.jsonl")
 PROPAGATION_FILE = os.path.join(DATA_DIR, "propagation.jsonl")
 GROUND_TRUTH_FILE = os.path.join(DATA_DIR, "ground_truth.json")
 
+SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
+
 # Configurable cosine similarity threshold for grouping candidate claims
-SIMILARITY_THRESHOLD = 0.65
+# Calibrated at 0.35 for cross-outlet news feeds using hybrid word + character n-gram TF-IDF
+SIMILARITY_THRESHOLD = 0.35
 
 # Window in hours for Propagation Velocity metric
 PROPAGATION_WINDOW_HOURS = 6

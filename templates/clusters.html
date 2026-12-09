@@ -97,8 +97,8 @@ Claim Clusters | Digital Media Fact-Checker
 <div class="card claims-card section-spacer">
     <div class="card-header">
         <div>
-            <h2>Top Pairwise Cosine Similarities</h2>
-            <p>Actual off-diagonal scores computed from the NumPy similarity matrix</p>
+            <h2>Pairwise Similarity Matrix Preview (Diagnostic)</h2>
+            <p>Each row compares two individual articles using NumPy cosine similarity. Pairs at or above {{ "%.2f"|format(threshold) }} are linked into the cluster cards above.</p>
         </div>
     </div>
 
@@ -109,6 +109,7 @@ Claim Clusters | Digital Media Fact-Checker
                     <th>Article A</th>
                     <th>Article B</th>
                     <th>Cosine Similarity</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -117,6 +118,13 @@ Claim Clusters | Digital Media Fact-Checker
                     <td>{{ pair.article_a }} <small class="muted-inline">({{ pair.source_a }})</small></td>
                     <td>{{ pair.article_b }} <small class="muted-inline">({{ pair.source_b }})</small></td>
                     <td><span class="cluster-tag">{{ "%.4f"|format(pair.similarity) }}</span></td>
+                    <td>
+                        {% if pair.similarity >= threshold %}
+                        <span class="origin-tag" style="background:#e5f8ec;color:#15854f;">Clustered</span>
+                        {% else %}
+                        <span class="meta-tag">Below threshold</span>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
